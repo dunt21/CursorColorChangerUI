@@ -1,0 +1,16 @@
+﻿<Window x:Class="CursorColorChangerUI.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:CursorColorChangerUI"
+        mc:Ignorable="d"
+        Title="Cursor Color Changer" Height="300" Width="400" ResizeMode="NoResize">
+   
+   <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+   
+   <TextBlock  Text="Cursor Settings" FontSize="24" Margin="0,0,0,20"/>
+   <Button Content="Apply Red Cursor" Padding="10" Click="Apply" />
+   <Button Content="Restore Default" Padding="10" Margin="0,10,0,0" Click="Reverse"/>
+   </StackPanel>
+</Window>

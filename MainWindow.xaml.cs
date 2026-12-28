@@ -1,0 +1,42 @@
+﻿using System.Windows;
+using System.Runtime.InteropServices;
+using Microsoft.Win32;
+using System.IO;
+
+
+namespace CursorColorChangerUI;
+
+/// <summary>
+/// Interaction logic for MainWindow.xaml
+/// </summary>
+public partial class MainWindow : Window
+{
+
+     [DllImport("user32.dll", SetLastError = true )]
+
+    private static extern bool SystemParametersInfo(uint actionId, uint extraNumber, IntPtr extraData, uint broadcastFlags);
+    private const uint SPI_SETCURSORS = 0x0057;
+    private const uint SPIF_UPDATEINIFILE = 0x01;
+    private const uint SPIF_SENDCHANGE = 0x02;
+    public MainWindow()
+    {
+        InitializeComponent();
+    }
+
+    private void Apply(object sender, RoutedEventArgs e){
+string baseFolder = AppDomain.CurrentDomain.BaseDirectory;
+string basePath = Path.Combine(baseFolder, "Assets",  "sample.cur");
+
+
+        Registry.SetValue(@"HKEY_CURRENT_USER\Control Panel\Cursors","IBeam", basePath);
+
+        SystemParametersInfo(SPI_SETCURSORS, 0, IntPtr.Zero, SPIF_UPDATEINIFILE | SPIF_SENDCHANGE);
+    }
+    private void Reverse(object sender, RoutedEventArgs e){
+        Registry.SetValue(@"HKEY_CURRENT_USER\Control Panel\Cursors","IBeam", "");
+  SystemParametersInfo(SPI_SETCURSORS, 0, IntPtr.Zero, SPIF_UPDATEINIFILE | SPIF_SENDCHANGE);
+
+  
+    }
+
+}
