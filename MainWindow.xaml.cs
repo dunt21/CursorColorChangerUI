@@ -18,14 +18,22 @@ public partial class MainWindow : Window
     private const uint SPI_SETCURSORS = 0x0057;
     private const uint SPIF_UPDATEINIFILE = 0x01;
     private const uint SPIF_SENDCHANGE = 0x02;
-    public MainWindow()
+
+    private string _selectedCursorFile = "mint.cur";
+        public MainWindow()
     {
         InitializeComponent();
     }
 
     private void Apply(object sender, RoutedEventArgs e){
 string baseFolder = AppDomain.CurrentDomain.BaseDirectory;
-string basePath = Path.Combine(baseFolder, "Assets",  "sample.cur");
+string basePath = Path.Combine(baseFolder, "Assets",  _selectedCursorFile);
+
+if(!File.Exists(basePath)){
+    MessageBox.Show("File path doesn't exist " + basePath);
+
+    return;
+}
 
 
         Registry.SetValue(@"HKEY_CURRENT_USER\Control Panel\Cursors","IBeam", basePath);
