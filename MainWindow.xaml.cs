@@ -20,9 +20,22 @@ public partial class MainWindow : Window
     private const uint SPIF_SENDCHANGE = 0x02;
 
     private string _selectedCursorFile = "mint.cur";
+
+    public record CursorOptions(string Name, string Color, string Filename);
+
+
         public MainWindow()
     {
         InitializeComponent();
+
+        SwatchList.ItemsSource = new List<CursorOptions>
+        {
+            new("Mint", "#D3FFFF", "mint.cur"),
+new("Deep Mint", "#7EDBCB", "deep-mint.cur"),
+new("Deep Orange", "#DC9C7E", "deep-orange.cur"),
+new("Purple", "#DC7ED1", "purple.cur"),
+            new("Blue Black","#0000FF", "blue-black.cur" )
+        };
     }
 
     private void Apply(object sender, RoutedEventArgs e){
@@ -43,8 +56,9 @@ if(!File.Exists(basePath)){
     private void Reverse(object sender, RoutedEventArgs e){
         Registry.SetValue(@"HKEY_CURRENT_USER\Control Panel\Cursors","IBeam", "");
   SystemParametersInfo(SPI_SETCURSORS, 0, IntPtr.Zero, SPIF_UPDATEINIFILE | SPIF_SENDCHANGE);
-
-  
     }
 
+
+    private void ColorSwatch_Click(object sender, RoutedEventArgs e){}
 }
+
