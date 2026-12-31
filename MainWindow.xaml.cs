@@ -2,6 +2,8 @@
 using System.Runtime.InteropServices;
 using Microsoft.Win32;
 using System.IO;
+using System.Windows.Controls;
+using System.Windows.Input;
 
 
 namespace CursorColorChangerUI;
@@ -12,7 +14,7 @@ namespace CursorColorChangerUI;
 public partial class MainWindow : Window
 {
 
-     [DllImport("user32.dll", SetLastError = true )]
+    [DllImport("user32.dll", SetLastError = true)]
 
     private static extern bool SystemParametersInfo(uint actionId, uint extraNumber, IntPtr extraData, uint broadcastFlags);
     private const uint SPI_SETCURSORS = 0x0057;
@@ -21,12 +23,14 @@ public partial class MainWindow : Window
 
     private string _selectedCursorFile = "mint.cur";
 
-    public record CursorOptions(string Name, string Color, string Filename);
+    public record CursorOptions(string Name, string Color, string Filename, bool IsDefault = false);
 
 
-        public MainWindow()
+
+    public MainWindow()
     {
         InitializeComponent();
+
 
         SwatchList.ItemsSource = new List<CursorOptions>
         {
@@ -38,27 +42,37 @@ new("Purple", "#DC7ED1", "purple.cur"),
         };
     }
 
-    private void Apply(object sender, RoutedEventArgs e){
-string baseFolder = AppDomain.CurrentDomain.BaseDirectory;
-string basePath = Path.Combine(baseFolder, "Assets",  _selectedCursorFile);
+    private void Apply(object sender, RoutedEventArgs e)
+    {
+        string baseFolder = AppDomain.CurrentDomain.BaseDirectory;
+        string basePath = Path.Combine(baseFolder, "Assets", _selectedCursorFile);
 
-if(!File.Exists(basePath)){
-    MessageBox.Show("File path doesn't exist " + basePath);
+        if (!File.Exists(basePath))
+        {
+            MessageBox.Show("File path doesn't exist " + basePath);
 
-    return;
-}
+            return;
+        }
 
 
-        Registry.SetValue(@"HKEY_CURRENT_USER\Control Panel\Cursors","IBeam", basePath);
+        Registry.SetValue(@"HKEY_CURRENT_USER\Control Panel\Cursors", "IBeam", basePath);
 
         SystemParametersInfo(SPI_SETCURSORS, 0, IntPtr.Zero, SPIF_UPDATEINIFILE | SPIF_SENDCHANGE);
     }
-    private void Reverse(object sender, RoutedEventArgs e){
-        Registry.SetValue(@"HKEY_CURRENT_USER\Control Panel\Cursors","IBeam", "");
-  SystemParametersInfo(SPI_SETCURSORS, 0, IntPtr.Zero, SPIF_UPDATEINIFILE | SPIF_SENDCHANGE);
+    private void Reverse(object sender, RoutedEventArgs e)
+    {
+        Registry.SetValue(@"HKEY_CURRENT_USER\Control Panel\Cursors", "IBeam", "");
+        SystemParametersInfo(SPI_SETCURSORS, 0, IntPtr.Zero, SPIF_UPDATEINIFILE | SPIF_SENDCHANGE);
     }
 
 
-    private void ColorSwatch_Click(object sender, RoutedEventArgs e){}
+    private void ColorSwatch_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is RadioButton clickedBtn && clickedBtn.DataContext is CursorOptions options)
+        {
+            _selectedCursorFile = options.Filename;
+            SelectedLabel.Text = $"Selected: {options.Name}";
+        }
+    }
 }
 
